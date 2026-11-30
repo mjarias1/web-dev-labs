@@ -1,4 +1,4 @@
-/* Michael Arias - Lab 6 */
+/* Michael Arias - Lab 7 */
 
 * {
   box-sizing: border-box;
@@ -116,4 +116,18 @@ img {
   h1 {
     font-size: 1.5rem;
   }
+}
+
+/* Part 4: Dark mode */
+body.dark {
+  background-color: #111827;
+  color: #f1f5f9;
+}
+
+body.dark h2 {
+  color: #f1f5f9;
+}
+
+body.dark thead {
+  color: #111827;
 }
