@@ -1,8 +1,17 @@
-// Michael Arias - Lab 11
+// Michael Arias - Lab 12
+type Theme = "light" | "dark";
 
-if (localStorage.getItem("theme") === "dark") {
-  document.body.classList.add("dark");
+function getStoredTheme(): Theme {
+  return localStorage.getItem("theme") === "dark" ? "dark" : "light";
 }
+
+function applyStoredTheme() {
+  if (getStoredTheme() === "dark") {
+    document.body.classList.add("dark");
+  }
+}
+
+applyStoredTheme();
 
 const studentName = "Michael";
 let labsCompleted: number = 6;
@@ -24,11 +33,12 @@ goals.forEach(function(goal: string) {
   goalsList.appendChild(item);
 });
 
-const likeBtn = document.querySelector("#like-btn") as HTMLButtonElement;
-const likeCount = document.querySelector("#like-count") as HTMLElement;
+const likeBtn = document.querySelector<HTMLButtonElement>("#like-btn");
+const likeCount = document.querySelector<HTMLParagraphElement>("#like-count");
 const likeMessage = document.querySelector("#like-message") as HTMLElement;
 
 const LikeCounter = {
+  // load the saved count
   likes: Number(localStorage.getItem("likes")) || 0,
 
   increment(): void {
@@ -38,7 +48,9 @@ const LikeCounter = {
   },
 
   render(): void {
-    likeCount.textContent = `${this.likes} likes`;
+    if (likeCount) {
+      likeCount.textContent = `${this.likes} likes`;
+    }
 
     if (this.likes >= 10) {
       likeMessage.textContent = "Wow, thanks for all the likes!";
@@ -52,22 +64,31 @@ const LikeCounter = {
 
 LikeCounter.render();
 
-function incrementLikes(): void {
-  LikeCounter.increment();
+if (likeBtn && likeCount) {
+  likeBtn.addEventListener("click", function() {
+    LikeCounter.increment();
+  });
+} else {
+  console.warn("Like button or count element missing from the page");
 }
 
-if (likeBtn) {
-  likeBtn.addEventListener("click", incrementLikes);
-} else {
-  console.warn("like-btn not found on this page");
+function formatLikes(value: number | string): string {
+  if (typeof value === "string") {
+    return `${parseInt(value, 10)} likes`;
+  }
+  return `${value} likes`;
 }
+
+console.log(formatLikes(7)); 
+console.log(formatLikes("7"));
 
 const themeBtn = document.querySelector("#theme-btn") as HTMLButtonElement;
 
 themeBtn.addEventListener("click", function() {
   document.body.classList.toggle("dark");
   const isDark: boolean = document.body.classList.contains("dark");
-  localStorage.setItem("theme", isDark ? "dark" : "light"); // save the choice
+  const theme: Theme = isDark ? "dark" : "light";
+  localStorage.setItem("theme", theme); // save the choice
 });
 
 function getGreetingAfterDelay(): Promise<string> {
@@ -110,6 +131,12 @@ async function loadFact(): Promise<void> {
 
 factBtn.addEventListener("click", loadFact);
 
+interface UserLocation {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+}
+
 const locationBtn = document.querySelector("#location-btn") as HTMLButtonElement;
 const locationDisplay = document.querySelector("#location-display") as HTMLElement;
 
@@ -120,9 +147,13 @@ locationBtn.addEventListener("click", function() {
   }
 
   navigator.geolocation.getCurrentPosition(function(position: GeolocationPosition) {
-    const lat = position.coords.latitude.toFixed(2);
-    const lon = position.coords.longitude.toFixed(2);
-    locationDisplay.textContent = `You're near ${lat}, ${lon}`;
+    const here: UserLocation = {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      accuracy: position.coords.accuracy
+    };
+    locationDisplay.textContent =
+      `You're near ${here.latitude.toFixed(2)}, ${here.longitude.toFixed(2)}`;
   }, function(error: GeolocationPositionError) {
     locationDisplay.textContent = "Location access was denied.";
     console.warn(error);

@@ -1,8 +1,13 @@
 "use strict";
-// Michael Arias - Lab 11
-if (localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark");
+function getStoredTheme() {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
 }
+function applyStoredTheme() {
+    if (getStoredTheme() === "dark") {
+        document.body.classList.add("dark");
+    }
+}
+applyStoredTheme();
 const studentName = "Michael";
 let labsCompleted = 6;
 let isEnrolled = false;
@@ -23,6 +28,7 @@ const likeBtn = document.querySelector("#like-btn");
 const likeCount = document.querySelector("#like-count");
 const likeMessage = document.querySelector("#like-message");
 const LikeCounter = {
+    // load the saved count
     likes: Number(localStorage.getItem("likes")) || 0,
     increment() {
         this.likes = this.likes + 1;
@@ -30,7 +36,9 @@ const LikeCounter = {
         this.render();
     },
     render() {
-        likeCount.textContent = `${this.likes} likes`;
+        if (likeCount) {
+            likeCount.textContent = `${this.likes} likes`;
+        }
         if (this.likes >= 10) {
             likeMessage.textContent = "Wow, thanks for all the likes!";
         }
@@ -43,20 +51,28 @@ const LikeCounter = {
     }
 };
 LikeCounter.render();
-function incrementLikes() {
-    LikeCounter.increment();
-}
-if (likeBtn) {
-    likeBtn.addEventListener("click", incrementLikes);
+if (likeBtn && likeCount) {
+    likeBtn.addEventListener("click", function () {
+        LikeCounter.increment();
+    });
 }
 else {
-    console.warn("like-btn not found on this page");
+    console.warn("Like button or count element missing from the page");
 }
+function formatLikes(value) {
+    if (typeof value === "string") {
+        return `${parseInt(value, 10)} likes`;
+    }
+    return `${value} likes`;
+}
+console.log(formatLikes(7));
+console.log(formatLikes("7"));
 const themeBtn = document.querySelector("#theme-btn");
 themeBtn.addEventListener("click", function () {
     document.body.classList.toggle("dark");
     const isDark = document.body.classList.contains("dark");
-    localStorage.setItem("theme", isDark ? "dark" : "light"); // save the choice
+    const theme = isDark ? "dark" : "light";
+    localStorage.setItem("theme", theme); // save the choice
 });
 function getGreetingAfterDelay() {
     return new Promise(function (resolve) {
@@ -96,9 +112,13 @@ locationBtn.addEventListener("click", function () {
         return;
     }
     navigator.geolocation.getCurrentPosition(function (position) {
-        const lat = position.coords.latitude.toFixed(2);
-        const lon = position.coords.longitude.toFixed(2);
-        locationDisplay.textContent = `You're near ${lat}, ${lon}`;
+        const here = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy
+        };
+        locationDisplay.textContent =
+            `You're near ${here.latitude.toFixed(2)}, ${here.longitude.toFixed(2)}`;
     }, function (error) {
         locationDisplay.textContent = "Location access was denied.";
         console.warn(error);
